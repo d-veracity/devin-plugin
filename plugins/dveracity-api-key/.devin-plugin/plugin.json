@@ -1,0 +1,24 @@
+{
+  "name": "dveracity-api-key",
+  "displayName": "dVeracity (API key)",
+  "description": "Validate emissions payloads against Open Footprint, check unit coherence, and evaluate regulatory compliance",
+  "shortDescription": "Emissions and regulatory data checks",
+  "setup": {
+    "notice": "Generate a dvrc_ API key in your dVeracity dashboard for headless Devin Bots or organization-wide credentials. Regulatory compliance evaluation requires a VaaS plan; results record deterministic checks, not accredited assurance."
+  },
+  "homepage": "https://dveracity.com/docs/devin",
+  "repository": "https://github.com/d-veracity/devin-plugin",
+  "logo": "logo.png",
+  "keywords": [
+    "Monitoring & Analytics",
+    "Development Tools"
+  ],
+  "mcpServers": {
+    "dveracity-api-key": {
+      "url": "https://api.dveracity.com/mcp",
+      "headers": {
+        "X-Api-Key": "${DVERACITY_API_KEY}"
+      }
+    }
+  }
+}
