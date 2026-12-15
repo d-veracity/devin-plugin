@@ -2,7 +2,7 @@
 
 Two Devin plugins for deterministic sustainability data validation, Energistics unit-conversion, and version-pinned OPA policy-evaluation infrastructure. Results report `checks_run` and `checks_not_run` alongside model and policy provenance, where those fields are returned; Open Footprint validation uses `checked`. Preserve response names and mark absent coverage as not reported. These checks are distinct from accredited third-party assurance, not legal sign-off or certification.
 
-**Private staging:** not yet submitted to the Devin marketplace. Public availability, production deployment, and acceptance of Cognition's terms require founder approval and independent QA. The companion [Devin guide](https://dveracity.com/docs/devin) must return HTTP 200 before submission; its PR is not a deployment.
+**Status:** merged and QA-tested in the real Devin CLI (see [Release status](#release-status)); not yet submitted to the Devin marketplace. The companion [Devin guide](https://dveracity.com/docs/devin) is live.
 
 ## Choose one connection mode
 
@@ -13,9 +13,9 @@ Two Devin plugins for deterministic sustainability data validation, Energistics 
 
 Both connect to `https://api.dveracity.com/mcp`. Free account-scoped tools still need identity. `initialize`, `tools/list`, and `billing_plans` allow anonymous discovery. Installing both variants usually duplicates tools; select the authentication mode you need.
 
-### Review the feature branch locally
+### Install locally
 
-From the reviewed checkout, on a machine with the Devin CLI:
+From a checkout of this repository, on a machine with the Devin CLI:
 
 ```sh
 devin plugins install --local ./plugins/dveracity
@@ -29,13 +29,13 @@ Local installs use the actual folder and do not publish or sync the plugin to De
 ### Devin Cloud and managed scopes
 
 1. Open **Customize -> Plugins**, then select **Myself** (Personal), the **Organization**, or **Enterprise** scope for which you have permission.
-2. Select **Add plugin -> From repository** with `d-veracity/devin-plugin` and subdirectory `plugins/dveracity` or `plugins/dveracity-api-key`. Private sources require the relevant Git integration to have repository access. This reads the configured source/ref: until the feature PR is merged, use a ZIP of the reviewed plugin directory via **Upload .zip**, with `.devin-plugin/plugin.json` at the ZIP root, rather than the license-only default branch.
+2. Select **Add plugin -> From repository** with `d-veracity/devin-plugin` and subdirectory `plugins/dveracity` or `plugins/dveracity-api-key`. Private sources require the relevant Git integration to have repository access; otherwise use **Upload .zip** with a ZIP of the plugin directory, `.devin-plugin/plugin.json` at the ZIP root.
 3. Inspect the source, permissions, rules, and skills before approving installation. Wait for indexing, then use **Connect MCP**, the plugin's **Connect** action, or **Customize -> MCPs**.
 4. OAuth: approve dVeracity's sign-in/consent prompt in chat or the Connect flow. For a shared-scope install with per-user authorization, select **Personal** access; do not unintentionally share a personal login. The OAuth application should identify itself as Devin, not impersonate dVeracity.
 5. API key: configure `DVERACITY_API_KEY` with an authorized organization-scoped `dvrc_...` credential for headless Bots. Choose the narrowest suitable Personal, Organization, or Enterprise scope. Scope determines who can use the shared connection; use a service credential, rotate it appropriately, and keep production access separate from QA.
 6. Start a new session. First confirm free discovery with `ofp_models`; do not run metered validation or a policy evaluation without approval for the payload, cost, and stored evaluation.
 
-After merge, and only where the source is accessible, a personal git installation can use:
+Where the source is accessible, a personal git installation can use:
 
 ```sh
 devin plugins install d-veracity/devin-plugin#plugins/dveracity
@@ -55,7 +55,7 @@ The API-key variant uses `/dveracity-api-key:<skill>`. Each variant carries the 
 
 ## Live tool tiers
 
-Checked against the [server card](https://api.dveracity.com/.well-known/mcp/server-card.json) on **2026-12-04**, server version **0.9.1**, **27 tools**. The current card and `billing_plans` remain authoritative for pricing and availability.
+Checked against the [server card](https://api.dveracity.com/.well-known/mcp/server-card.json) on **2026-12-15**, server version **0.9.2**, **27 tools** authenticated (25 listed anonymously). The current card and `billing_plans` remain authoritative for pricing and availability.
 
 | Tier | Tools | Boundary |
 | --- | --- | --- |
@@ -92,12 +92,8 @@ Upstream validation sources:
 
 Their MIT copyright and permission notice is retained in `THIRD_PARTY_NOTICES`. dVeracity's repository is Apache-2.0; `LICENSE` is copied unchanged from `d-veracity/semantic-mcp`. No files are added to or modified in either semantic-MCP tree.
 
-## Launch holds from the readiness audit
+## Release status
 
-1. Live MCP/OAuth discovery passes; source-level Devin PKCE/redirect/commerce cases pass. An actual Devin Cloud/CLI sign-in and API-key Bot smoke test still requires the account holder.
-2. Read-only Cloud Run inspection at 2026-12-04 08:07Z confirms 100% traffic on `dve-backend-00548-fbz`, serving dVE main `c872f9d868508aec8c270b0ad650bd1a2a46500e`, including PRs #632 and #634. `APPLICABILITY_ROUTING` is already `enforce`; this task did not change it. `CLIENT_COMMERCE_POLICY` is unset, so the ChatGPT/OpenAI-only default applies. The 2026-12-02 07:44Z to 2026-12-04 07:44Z log window contains zero routing divergence/failure/profile-resolution events and 11 successful evaluation requests across revisions 00547/00548. Enforce mode does not run shadow comparisons; these observations do not prove zero mismatches under representative shadow coverage.
-3. Draft policies are filtered and review/coverage warnings exist. Zero-faithful/rendered/inconsistent coverage and regression-only refusals are CBAM-specific, not universal. The live Approved CSRD core policy shows zero faithful verdicts (8 weaker, 3 not-a-rule), 11 pending dispositions, and approved enforcement limited to 5 presence-only, 3 typed-only, and 3 unresolved checks. GHG Corporate v8 instead has 17 faithful verdicts but mixed enforcement and unresolved checks; do not generalize an old zero-faithful snapshot to every legacy policy. AJ must decide on a targeted backend release-eligibility guard PR before launch; this plugin does not change backend behavior.
-4. The authenticated live review UI on 2026-12-04 shows the approved EU methane policy with 5 faithful/encoded checks and matching saved/approved 6-month, 5-day, and 30-day offsets; OGMP shows 4 faithful/encoded checks and matching 36/60-month offsets. No missing offset repair was observed in those records. The three candidate rulebooks (EPA Part 98, Brazil SBCE, and CVM 193) are now labeled Approved despite their proposed titles; old fixture statuses are not current evidence. Admin approval alone is not a universal release-eligibility guarantee.
-5. Sandbox `/explorer` and `/verifications` return the app's 404 view in an existing authenticated browser session; they are absent from the current router. The actual `/verification-engine` route is protected in source, and a cookie-free `/api/auth/me` request returns 401. An authenticated browser observation is not an anonymous end-to-end access test.
+Real-client QA in the Devin CLI completed on **2026-12-15** for both authentication modes: plugin install, sign-in, free discovery, unit-conversion ambiguity refusal, metered validation with honest `checked`/not-run reporting, and version-pinned policy evaluation with retrievable stored audit records, including a release-eligibility refusal. Devin Cloud and Desktop installs have not yet been exercised.
 
-Review the internal PR reports for exact file/line evidence and sandbox-route observations. Do not deploy, publish npm/MCP releases, make this repository public, or submit upstream as part of staging. AJ must review the readiness holds, obtain independent QA, merge/deploy the guide and verify HTTP 200, review Cognition's terms/CLA and indemnity, then personally authorize public visibility and upstream submission. The terms checkbox in `UPSTREAM_PR_DRAFT.md` is intentionally unchecked.
+Marketplace submission is pending founder authorization and acceptance of Cognition's App Developer Terms and CLA. A structural validation pass is not an end-to-end OAuth, paid-tool, or legal approval, and these checks remain distinct from accredited third-party assurance.
